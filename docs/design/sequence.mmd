@@ -1,0 +1,19 @@
+sequenceDiagram
+participant C as Client
+participant L as LoginService
+participant A as Account
+C->>L: POST /login
+L->>L: validate fields
+L->>L: verify captcha or return CAPTCHA
+L->>A: read status
+alt locked
+L-->>C: LOCKED + retryAfter
+else available
+L->>A: compare password digest
+alt match
+L-->>C: OK + token + ttl
+else mismatch
+L->>A: increment failures
+L-->>C: INVALID or LOCKED
+end
+end
